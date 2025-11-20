@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArticleController;
 
 Route::get('/', function () {
     $products = [
@@ -60,7 +61,12 @@ Route::get('/', function () {
         ]
     ];
     
-    return view('welcome', ['products' => $products]);
+    $latestArticles = \App\Models\Article::where('is_published', true)
+        ->orderBy('created_at', 'desc')
+        ->limit(3)
+        ->get();
+    
+    return view('welcome', compact('products', 'latestArticles'));
 });
 
 Route::get('/toko', function () {
@@ -70,3 +76,7 @@ Route::get('/toko', function () {
 Route::get('/tentang', function () {
     return view('tentang');
 });
+
+// Blog Routes
+Route::get('/blog', [ArticleController::class, 'index'])->name('blog.index');
+Route::get('/blog/{article}', [ArticleController::class, 'show'])->name('blog.show');
